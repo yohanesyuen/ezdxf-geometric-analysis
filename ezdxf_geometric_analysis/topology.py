@@ -21,7 +21,7 @@ def cluster_nodes(
 
     Returns:
         nodes    — list of [x, y] cluster centroids, indexed by node_id.
-        pt_to_id — mapping from rounded (x, y) tuples to their node_id (for
+        pt_to_id — mapping from exact (x, y) tuples to their node_id (for
                    fast lookup when building the adjacency graph).
     """
     logger.info(
@@ -55,7 +55,7 @@ def cluster_nodes(
     def _get_or_create(x: float, y: float) -> int:
         """Return existing node_id if (x,y) is within tolerance, else create new."""
         # Check exact hit first (fast path for repeated identical points)
-        key = (round(x, 2), round(y, 2))
+        key = (x, y)
         if key in pt_to_id:
             return pt_to_id[key]
 
@@ -92,7 +92,7 @@ def cluster_nodes(
 
     # Compute final centroids
     centroids = [
-        [round(n[0] / n[2], 2), round(n[1] / n[2], 2)] for n in nodes
+        [n[0] / n[2], n[1] / n[2]] for n in nodes
     ]
 
     logger.info("Node clustering complete. %d unique nodes found.", len(centroids))
@@ -116,8 +116,8 @@ def build_adjacency_graph(
 
     for layer_name, layer_data in layers.items():
         for seg_idx, seg in enumerate(layer_data.get("lines", [])):
-            sk = (round(seg["start"][0], 2), round(seg["start"][1], 2))
-            ek = (round(seg["end"][0], 2), round(seg["end"][1], 2))
+            sk = tuple(seg["start"])
+            ek = tuple(seg["end"])
 
             nid_start = pt_to_id.get(sk)
             nid_end = pt_to_id.get(ek)
